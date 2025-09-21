@@ -29,7 +29,7 @@ export default function WhiteboardCanvas({ widgets }: WhiteboardCanvasProps) {
   }, []);
 
   useEffect(() => {
-    if (!widgets.length) return;
+    if (!widgets || !widgets.length) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;

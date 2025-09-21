@@ -1,37 +1,72 @@
 'use client';
 
 import { useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import AuthForm from '@/components/AuthForm';
 import DiagramInput from '@/components/DiagramInput';
 import WhiteboardCanvas from '@/components/WhiteboardCanvas';
 import WidgetList from '@/components/WidgetList';
 import type { Widget } from '@/types/widget';
 import { Button } from '@/components/ui/button';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, LogOut } from 'lucide-react';
 
 export default function Home() {
+  const { user, logout, isLoading } = useAuth();
   const [widgets, setWidgets] = useState<Widget[]>([]);
   const [showCanvas, setShowCanvas] = useState(false);
 
-  const handleGenerate = (generatedWidgets: Widget[]) => {
-    setWidgets(generatedWidgets);
+  const handleGenerate = (widgets: Widget[]) => {
+    console.log('handleGenerate called with widgets:', widgets);
+    setWidgets(widgets);
     setShowCanvas(true);
-  };
-
-  const handleReset = () => {
+  };  const handleReset = () => {
     setWidgets([]);
     setShowCanvas(false);
   };
 
+  const handleAuthSuccess = () => {
+    // User is now logged in, component will re-render
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthForm onSuccess={handleAuthSuccess} />;
+  }
+
   return (
     <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
-            AI Smart Whiteboard Generator
-          </h1>
-          <p className="text-lg text-gray-600">
-            Transform your ideas into interactive whiteboard diagrams using AI
-          </p>
+        <div className="flex justify-between items-center mb-8">
+          <div className="text-center flex-1">
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">
+              AI Smart Whiteboard Generator
+            </h1>
+            <p className="text-lg text-gray-600">
+              Transform your ideas into interactive whiteboard diagrams using AI
+            </p>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-gray-600">Welcome, {user.email}</span>
+            <Button
+              onClick={logout}
+              variant="outline"
+              size="sm"
+              className="flex items-center gap-2"
+            >
+              <LogOut className="h-4 w-4" />
+              Logout
+            </Button>
+          </div>
         </div>
 
         {!showCanvas ? (
@@ -106,9 +141,9 @@ export default function Home() {
               <div className="bg-white rounded-lg p-4 shadow-sm">
                 <h3 className="font-semibold text-gray-900 mb-2">Statistics</h3>
                 <div className="space-y-1 text-sm text-gray-600">
-                  <div>Total Widgets: {widgets.length}</div>
-                  <div>Roles: {Array.from(new Set(widgets.map(w => w.role))).length}</div>
-                  <div>Connections: {widgets.reduce((acc, w) => acc + (w.outgoing?.length || 0), 0)}</div>
+                  <div>Total Widgets: {widgets?.length || 0}</div>
+                  <div>Roles: {widgets ? Array.from(new Set(widgets.map(w => w.role))).length : 0}</div>
+                  <div>Connections: {widgets ? widgets.reduce((acc, w) => acc + (w.outgoing?.length || 0), 0) : 0}</div>
                 </div>
               </div>
             </div>

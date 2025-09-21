@@ -27,7 +27,7 @@ const getWidgetTypeIcon = (type: Widget['type']) => {
 };
 
 export default function WidgetList({ widgets }: WidgetListProps) {
-  const groupedWidgets = widgets.reduce((acc, widget) => {
+  const groupedWidgets = (widgets || []).reduce((acc, widget) => {
     if (!acc[widget.role]) {
       acc[widget.role] = [];
     }
@@ -40,7 +40,7 @@ export default function WidgetList({ widgets }: WidgetListProps) {
       <CardHeader>
         <CardTitle className="text-lg">Widget List</CardTitle>
         <CardDescription>
-          {widgets.length} widgets across {Object.keys(groupedWidgets).length} roles
+          {widgets?.length || 0} widgets across {Object.keys(groupedWidgets).length} roles
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 max-h-[600px] overflow-y-auto">

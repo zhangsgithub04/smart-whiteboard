@@ -79,23 +79,35 @@ Example format:
 
     setIsLoading(true);
     try {
-      const response = await fetch('/api/generate', {
+      const token = localStorage.getItem('auth_token');
+      // Use test endpoint temporarily for debugging
+      const response = await fetch('/api/test', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({ description, provider, systemPrompt }),
       });
 
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
       const data = await response.json();
       
+      console.log('Response from API:', data);
+      
       if (data.success) {
+        console.log('Widgets received:', data.widgets);
         onGenerate(data.widgets);
       } else {
         console.error('Generation failed:', data.error);
+        alert(`Error: ${data.error}`);
       }
     } catch (error) {
       console.error('Error generating diagram:', error);
+      alert(`Error generating diagram: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setIsLoading(false);
     }
